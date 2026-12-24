@@ -48,7 +48,11 @@ d=np.abs(I-P).max(2)*(D>0)
 loc=cv2.dilate(d,np.ones((7,7),'u1')); a=np.clip(d/np.maximum(loc,40),0,1)
 a=np.clip((a-.1)/.75,0,1)*(D>0)
 pm=I-P*(1-a[...,None]); pm[D==0]=0
-ra,rp=a[58:130,38:318].copy(),pm[58:130,38:318].copy(); kk=cv2.dilate(lm,np.ones((7,7),'u1'))>0; ra[~kk]=0; rp[~kk]=0
+ra,rp=a[58:130,38:318].copy(),pm[58:130,38:318].copy(); lm2=lm.copy(); n_,lb,st_,_=cv2.connectedComponentsWithStats(lm2,connectivity=8)
+for q in range(1,n_):
+    X0,Y0,w_,h_,A_=st_[q]; print(X0,Y0,w_,h_,A_,end=' | ')
+    if max(w_,h_)<8 and X0<250: lm2[lb==q]=0
+kk=cv2.dilate(lm2,cv2.getStructuringElement(cv2.MORPH_CROSS,(5,5)))>0; ra[~kk]=0; rp[~kk]=0
 h=min(72,1489-LY); a[LY:LY+h,LX:LX+280]=ra[:h]; pm[LY:LY+h,LX:LX+280]=rp[:h]
 np.savez('text.npz',a=a.astype('f4'),pm=pm.astype('f4'))
 cv2.imwrite('notext.png',P.clip(0,255).astype('u1'))
